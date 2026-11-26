@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bancalimentos S.A.S - Sistema de Gestión</title>
+    <style>
+        /* --- ESTILOS GENERALES --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f4f9f4; color: #333; }
+        
+        header { text-align: center; padding: 15px; background-color: #0b4d2e; color: white; }
+        header h1 { font-size: 1.8rem; }
+        header p { font-size: 0.9rem; color: #a5d6a7; }
+
+        .container { max-width: 1100px; margin: 20px auto; padding: 20px; }
+        .oculto { display: none !important; }
+
+        /* --- TARJETAS Y FORMULARIOS --- */
+        .card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .card h2 { color: #0b4d2e; margin-bottom: 15px; border-bottom: 2px solid #e8f5e9; padding-bottom: 10px; }
+        
+        input[type="text"], input[type="number"], input[type="password"], select { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 5px; font-size: 1rem; }
+        button { background-color: #2e7d32; color: white; border: none; padding: 12px 20px; border-radius: 5px; cursor: pointer; font-size: 1rem; font-weight: bold; transition: 0.3s; width: 100%; }
+        button:hover { background-color: #1b5e20; }
+        button.secundario { background-color: #f57c00; }
+        button.secundario:hover { background-color: #e65100; }
+        button.peligro { background-color: #d32f2f; }
+        button.peligro:hover { background-color: #b71c1c; }
+        button.link { background: none; color: #0b4d2e; text-decoration: underline; padding: 0; width: auto; font-size: 0.9rem; }
+        button.link:hover { color: #2e7d32; }
+
+        /* --- SELECTOR DE ROLES (LOGIN) --- */
+        .roles-container { display: flex; gap: 20px; justify-content: center; margin-top: 20px; }
+        .rol-btn { padding: 20px; border: 2px solid #0b4d2e; border-radius: 10px; cursor: pointer; text-align: center; background: white; transition: 0.3s; flex: 1; max-width: 250px; }
+        .rol-btn:hover { background-color: #e8f5e9; transform: translateY(-3px); }
+        .rol-btn h3 { color: #0b4d2e; margin-bottom: 5px; }
+        .rol-btn p { font-size: 0.8rem; color: #666; }
+
+        /* --- DASHBOARD GRID --- */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+        /* --- SALDO BOX --- */
+        .saldo-box { text-align: center; background: #e8f5e9; padding: 20px; border-radius: 10px; border: 2px dashed #0b4d2e; }
+        .saldo-box h3 { color: #0b4d2e; font-size: 1rem; }
+        .saldo-numero { font-size: 3rem; font-weight: bold; color: #2e7d32; margin: 10px 0; }
+
+        /* --- LISTAS Y TABLAS --- */
+        .lista-usuarios, .historial-lista { list-style: none; max-height: 300px; overflow-y: auto; }
+        .lista-usuarios li, .historial-lista li { padding: 12px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+        .lista-usuarios li:hover { background-color: #f9f9f9; }
+
+        /* --- MENSAJES --- */
+        .mensaje { padding: 10px; border-radius: 5px; margin-top: 10px; text-align: center; font-weight: bold; }
+        .exito { background-color: #c8e6c9; color: #1b5e20; }
+        .error { background-color: #ffcdd2; color: #b71c1c; }
+
+        /* --- BARRA SUPERIOR --- */
+        .top-bar { display: flex; justify-content: space-between; align-items: center; background: #e8f5e9; padding: 10px 20px; border-radius: 8px; margin-bottom: 20px; }
+        .top-bar span { font-weight: bold; color: #0b4d2e; }
+
+        @media (max-width: 768px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .roles-container { flex-direction: column; align-items: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Bancalimentos S.A.S</h1>
+        <p>Sistema de Gestión de Puntos y Residuos</p>
+    </header>
+
+    <div class="container">
+
+        <!-- ================= PANTALLA DE SELECCIÓN DE ROL ================= -->
+        <div id="seccion-login">
+            <div class="card" style="text-align: center;">
+                <h2>Bienvenido al Sistema</h2>
+                <p>Selecciona tu rol para ingresar</p>
+                <div class="roles-container">
+                    <div class="rol-btn" onclick="ingresarComoAdmin()">
+                        <h3>👨‍💼 Administrador</h3>
+                        <p>Punto de Atención Bancalimentos</p>
+                        <p style="font-size: 0.7rem; margin-top: 5px;">(Registrar residuos, buscar usuarios, gestionar canjes)</p>
+                    </div>
+                    <div class="rol-btn" onclick="mostrarLoginUsuario()">
+                        <h3>👩‍🌾 Usuario</h3>
+                        <p>Comunidad Rural</p>
+                        <p style="font-size: 0.7rem; margin-top: 5px;">(Iniciar sesión o registrarse)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= INTERFAZ ADMINISTRADOR ================= -->
+        <div id="seccion-admin" class="oculto">
+            <div class="top-bar">
+                <span>👨‍💼 MODO ADMINISTRADOR - Punto de Atención</span>
+                <button onclick="cerrarSesion()" style="width: auto; padding: 5px 15px; font-size: 0.8rem; background-color: #666;">Salir</button>
+            </div>
+
+            <div class="grid-2">
+                <!-- Panel de Registro de Residuos -->
+                <div class="card">
+                    <h2>Registrar Entrega de Residuos</h2>
+                    <p style="font-size: 0.9rem; color: #666; margin-bottom: 15px;">Busca al usuario por cédula y registra el pesaje.</p>
+                    
+                    <input type="text" id="admin-buscar-cedula" placeholder="Cédula del usuario (Ej: 12345678)">
+                    <button onclick="buscarUsuarioAdmin()" style="margin-bottom: 15px;">🔍 Buscar Usuario</button>
+                    
+                    <div id="admin-info-usuario" class="oculto" style="background: #f0f0f0; padding: 15px; border-radius: 5px; margin-bottom: 15px;">
+                        <p><strong>Nombre:</strong> <span id="admin-nombre-usuario">-</span></p>
+                        <p><strong>Saldo actual:</strong> <span id="admin-saldo-actual">0</span> pts</p>
+                    </div>
+
+                    <div id="admin-form-pesaje" class="oculto">
+                        <select id="admin-tipo-residuo">
+                            <option value="carton">Cartón (10 pts por kg)</option>
+                            <option value="plastico">Plástico (15 pts por kg)</option>
+                            <option value="vidrio">Vidrio (5 pts por kg)</option>
+                        </select>
+                        <input type="number" id="admin-kg-residuo" placeholder="Cantidad en Kg (Ej: 2.5)" min="0.1" step="0.1">
+                        <button onclick="adminAgregarPuntos()">✅ Registrar Pesaje y Sumar Puntos</button>
+                    </div>
+                </div>
+
+                <!-- Panel de Lista de Usuarios -->
+                <div class="card">
+                    <h2>Usuarios Registrados (<span id="admin-contador-usuarios">0</span>)</h2>
+                    <p style="font-size: 0.9rem; color: #666; margin-bottom: 15px;">Lista de todos los usuarios en el sistema.</p>
+                    <ul class="lista-usuarios" id="admin-lista-usuarios">
+                        <li style="color: #666; font-style: italic;">Cargando...</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= INTERFAZ USUARIO ================= -->
+        <div id="seccion-usuario" class="oculto">
+            <div class="top-bar">
+                <span>👩‍🌾 MODO USUARIO - <span id="user-nombre-display">Invitado</span></span>
+                <button onclick="cerrarSesion()" style="width: auto; padding: 5px 15px; font-size: 0.8rem; background-color: #666;">Salir</button>
+            </div>
+
+            <!-- Formulario de Login / Registro -->
+            <div id="user-login" class="card">
+                <h2>Iniciar Sesión</h2>
+                <p style="margin-bottom: 15px; color: #666;">Ingresa tu cédula para acceder a tu cuenta.</p>
+                <input type="text" id="login-cedula" placeholder="Cédula o Documento">
+                <button onclick="iniciarSesionUsuario()">Entrar</button>
+                <div id="mensaje-login" class="mensaje oculto"></div>
+                
+                <div style="text-align: center; margin-top: 15px;">
+                    <p style="font-size: 0.9rem; color: #666;">¿No tienes cuenta?</p>
+                    <button class="link" onclick="mostrarRegistroUsuario()">Regístrate aquí</button>
+                </div>
+            </div>
+
+            <!-- Formulario de Registro -->
+            <div id="user-registro" class="card oculto">
+                <h2>Regístrate</h2>
+                <p style="margin-bottom: 15px; color: #666;">Crea tu cuenta para empezar a acumular puntos.</p>
+                <input type="text" id="user-reg-nombre" placeholder="Nombre completo (Ej: María Pérez)">
+                <input type="text" id="user-reg-cedula" placeholder="Cédula o Documento">
+                <button onclick="registrarUsuario()">Crear Cuenta</button>
+                <div id="mensaje-user-registro" class="mensaje oculto"></div>
+                
+                <div style="text-align: center; margin-top: 15px;">
+                    <p style="font-size: 0.9rem; color: #666;">¿Ya tienes cuenta?</p>
+                    <button class="link" onclick="mostrarLoginUsuario()">Inicia sesión aquí</button>
+                </div>
+            </div>
+
+            <!-- Dashboard del Usuario -->
+            <div id="user-dashboard" class="oculto">
+                <div class="grid-2">
+                    <!-- Saldo -->
+                    <div class="saldo-box">
+                        <h3>Tu Saldo en Puntos</h3>
+                        <div class="saldo-numero" id="user-saldo-puntos">0</div>
+                        <p style="font-size: 0.8rem; color: #666;">Puntos disponibles para canjear</p>
+                        <p style="font-size: 0.8rem; color: #666; margin-top: 10px;">Cédula: <span id="user-cedula-display">-</span></p>
+                    </div>
+
+                    <!-- Opciones de Canje -->
+                    <div class="card" style="margin: 0;">
+                        <h3 style="color: #0b4d2e; margin-bottom: 15px; border-bottom: 2px solid #e8f5e9; padding-bottom: 5px;">Canjea tus puntos</h3>
+                        
+                        <h4 style="color: #2e7d32; margin-bottom: 10px;">🍎 Alimentos</h4>
+                        <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee;">
+                            <span>Arroz (1 kg) - 500 pts</span>
+                            <button class="btn-canje" onclick="usuarioCanjear('Arroz', 500)" style="width: auto; padding: 5px 10px; font-size: 0.8rem;">Canjear</button>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee;">
+                            <span>Aceite (1 Lt) - 800 pts</span>
+                            <button class="btn-canje" onclick="usuarioCanjear('Aceite', 800)" style="width: auto; padding: 5px 10px; font-size: 0.8rem;">Canjear</button>
+                        </div>
+
+                        <h4 style="color: #f57c00; margin-top: 15px; margin-bottom: 10px;">💰 Ahorro / Beneficio</h4>
+                        <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee;">
+                            <span>Microseguro (1000 pts)</span>
+                            <button class="btn-canje secundario" onclick="usuarioCanjear('Microseguro', 1000)" style="width: auto; padding: 5px 10px; font-size: 0.8rem;">Canjear</button>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee;">
+                            <span>Bono de Ahorro (1500 pts)</span>
+                            <button class="btn-canje secundario" onclick="usuarioCanjear('Bono de Ahorro', 1500)" style="width: auto; padding: 5px 10px; font-size: 0.8rem;">Canjear</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Historial -->
+                <div class="card" style="margin-top: 20px;">
+                    <h3>Historial de Movimientos</h3>
+                    <ul id="user-historial" class="historial-lista">
+                        <li style="color: #666; font-style: italic;">No hay movimientos aún.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================= LÓGICA DE JAVASCRIPT ================= -->
+    <script>
+        // --- BASE DE DATOS SIMULADA ---
+        // Estructura: { "cedula": { nombre, cedula, puntos, historial: [] } }
+        let dbUsuarios = JSON.parse(localStorage.getItem('bancalimentos_db')) || {};
+        
+        // Variables de sesión
+        let usuarioActualCedula = null;
+        let usuarioAdminSeleccionado = null;
+
+        // --- UTILIDADES ---
+        function guardarDB() {
+            localStorage.setItem('bancalimentos_db', JSON.stringify(dbUsuarios));
+        }
+
+        function cerrarSesion() {
+            usuarioActualCedula = null;
+            usuarioAdminSeleccionado = null;
+            localStorage.removeItem('bancalimentos_sesion_usuario');
+            location.reload();
+        }
+
+        // ================= LÓGICA DE ADMINISTRADOR =================
+        function ingresarComoAdmin() {
+            document.getElementById('seccion-login').classList.add('oculto');
+            document.getElementById('seccion-admin').classList.remove('oculto');
+            actualizarListaUsuariosAdmin();
+        }
+
+        function actualizarListaUsuariosAdmin() {
+            const ul = document.getElementById('admin-lista-usuarios');
+            const contador = document.getElementById('admin-contador-usuarios');
+            ul.innerHTML = '';
+            
+            const usuarios = Object.values(dbUsuarios);
+            contador.innerText = usuarios.length;
+
+            if (usuarios.length === 0) {
+                ul.innerHTML = '<li style="color: #666; font-style: italic;">No hay usuarios registrados.</li>';
+                return;
+            }
+
+            usuarios.forEach(user => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <div>
+                        <strong>${user.nombre}</strong><br>
+                        <span style="font-size: 0.8rem; color: #666;">Cédula: ${user.cedula}</span>
+                    </div>
+                    <div style="text-align: right;">
+                        <span style="color: #2e7d32; font-weight: bold;">${user.puntos} pts</span>
+                    </div>
+                `;
+                ul.appendChild(li);
+            });
+        }
+
+        function buscarUsuarioAdmin() {
+            const cedula = document.getElementById('admin-buscar-cedula').value.trim();
+            const infoDiv = document.getElementById('admin-info-usuario');
+            const formDiv = document.getElementById('admin-form-pesaje');
+
+            if (!cedula) {
+                alert("Por favor, ingresa una cédula.");
+                return;
+            }
+
+            if (dbUsuarios[cedula]) {
+                usuarioAdminSeleccionado = cedula;
+                document.getElementById('admin-nombre-usuario').innerText = dbUsuarios[cedula].nombre;
+                document.getElementById('admin-saldo-actual').innerText = dbUsuarios[cedula].puntos;
+                infoDiv.classList.remove('oculto');
+                formDiv.classList.remove('oculto');
+            } else {
+                alert("Usuario no encontrado. Verifica la cédula.");
+                infoDiv.classList.add('oculto');
+                formDiv.classList.add('oculto');
+                usuarioAdminSeleccionado = null;
+            }
+        }
+
+        function adminAgregarPuntos() {
+            if (!usuarioAdminSeleccionado) {
+                alert("Primero busca un usuario.");
+                return;
+            }
+
+            const tipo = document.getElementById('admin-tipo-residuo').value;
+            const kg = parseFloat(document.getElementById('admin-kg-residuo').value);
+
+            if (isNaN(kg) || kg <= 0) {
+                alert("Ingresa una cantidad válida de kilogramos.");
+                return;
+            }
+
+            let puntosPorKg = 0;
+            let nombreResiduo = "";
+            if (tipo === 'carton') { puntosPorKg = 10; nombreResiduo = "Cartón"; }
+            else if (tipo === 'plastico') { puntosPorKg = 15; nombreResiduo = "Plástico"; }
+            else if (tipo === 'vidrio') { puntosPorKg = 5; nombreResiduo = "Vidrio"; }
+
+            const puntosGanados = Math.round(kg * puntosPorKg);
+            
+            dbUsuarios[usuarioAdminSeleccionado].puntos += puntosGanados;
+            const fecha = new Date().toLocaleDateString();
+            dbUsuarios[usuarioAdminSeleccionado].historial.unshift({
+                tipo: 'ingreso',
+                cantidad: puntosGanados,
+                descripcion: `Entrega de ${kg} kg de ${nombreResiduo}`,
+                fecha: fecha
+            });
+
+            guardarDB();
+            document.getElementById('admin-saldo-actual').innerText = dbUsuarios[usuarioAdminSeleccionado].puntos;
+            actualizarListaUsuariosAdmin();
+            document.getElementById('admin-kg-residuo').value = '';
+            
+            alert(`✅ Se han sumado ${puntosGanados} puntos a ${dbUsuarios[usuarioAdminSeleccionado].nombre}.`);
+        }
+
+        // ================= LÓGICA DE USUARIO =================
+        function mostrarLoginUsuario() {
+            document.getElementById('seccion-login').classList.add('oculto');
+            document.getElementById('seccion-usuario').classList.remove('oculto');
+            document.getElementById('user-login').classList.remove('oculto');
+            document.getElementById('user-registro').classList.add('oculto');
+            document.getElementById('user-dashboard').classList.add('oculto');
+            document.getElementById('login-cedula').value = '';
+            document.getElementById('mensaje-login').classList.add('oculto');
+        }
+
+        function mostrarRegistroUsuario() {
+            document.getElementById('user-login').classList.add('oculto');
+            document.getElementById('user-registro').classList.remove('oculto');
+        }
+
+        function iniciarSesionUsuario() {
+            const cedula = document.getElementById('login-cedula').value.trim();
+            const mensajeDiv = document.getElementById('mensaje-login');
+
+            if (!cedula) {
+                mensajeDiv.className = 'mensaje error';
+                mensajeDiv.innerText = 'Por favor, ingresa tu cédula.';
+                mensajeDiv.classList.remove('oculto');
+                return;
+            }
+
+            if (dbUsuarios[cedula]) {
+                usuarioActualCedula = cedula;
+                localStorage.setItem('bancalimentos_sesion_usuario', cedula);
+                mostrarDashboardUsuario();
+            } else {
+                mensajeDiv.className = 'mensaje error';
+                mensajeDiv.innerText = 'No existe una cuenta con esa cédula. Regístrate primero.';
+                mensajeDiv.classList.remove('oculto');
+            }
+        }
+
+        function registrarUsuario() {
+            const nombre = document.getElementById('user-reg-nombre').value.trim();
+            const cedula = document.getElementById('user-reg-cedula').value.trim();
+            const mensajeDiv = document.getElementById('mensaje-user-registro');
+
+            if (!nombre || !cedula) {
+                mensajeDiv.className = 'mensaje error';
+                mensajeDiv.innerText = 'Por favor, completa todos los campos.';
+                mensajeDiv.classList.remove('oculto');
+                return;
+            }
+
+            if (dbUsuarios[cedula]) {
+                mensajeDiv.className = 'mensaje error';
+                mensajeDiv.innerText = 'Ya existe un usuario con esa cédula.';
+                mensajeDiv.classList.remove('oculto');
+                return;
+            }
+
+            // Crear nuevo usuario
+            dbUsuarios[cedula] = {
+                nombre: nombre,
+                cedula: cedula,
+                puntos: 0,
+                historial: []
+            };
+
+            guardarDB();
+            
+            mensajeDiv.className = 'mensaje exito';
+            mensajeDiv.innerText = '¡Registro exitoso! Iniciando sesión...';
+            mensajeDiv.classList.remove('oculto');
+
+            // Iniciar sesión automáticamente después de 1 segundo
+            setTimeout(() => {
+                usuarioActualCedula = cedula;
+                localStorage.setItem('bancalimentos_sesion_usuario', cedula);
+                mostrarDashboardUsuario();
+            }, 1000);
+        }
+
+        function mostrarDashboardUsuario() {
+            if (!usuarioActualCedula || !dbUsuarios[usuarioActualCedula]) return;
+
+            document.getElementById('user-login').classList.add('oculto');
+            document.getElementById('user-registro').classList.add('oculto');
+            document.getElementById('user-dashboard').classList.remove('oculto');
+
+            const user = dbUsuarios[usuarioActualCedula];
+            document.getElementById('user-nombre-display').innerText = user.nombre;
+            document.getElementById('user-saldo-puntos').innerText = user.puntos;
+            document.getElementById('user-cedula-display').innerText = user.cedula;
+            
+            actualizarHistorialUsuario();
+        }
+
+        function actualizarHistorialUsuario() {
+            const ul = document.getElementById('user-historial');
+            const user = dbUsuarios[usuarioActualCedula];
+            ul.innerHTML = '';
+
+            if (!user || user.historial.length === 0) {
+                ul.innerHTML = '<li style="color: #666; font-style: italic;">No hay movimientos aún.</li>';
+                return;
+            }
+
+            user.historial.forEach(mov => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <span style="color: ${mov.tipo === 'ingreso' ? 'green' : 'red'}; font-weight: bold;">
+                        ${mov.tipo === 'ingreso' ? '+' : '-'}${mov.cantidad} pts
+                    </span>
+                    <span>${mov.descripcion}</span>
+                    <span style="font-size: 0.8rem; color: #999;">${mov.fecha}</span>
+                `;
+                ul.appendChild(li);
+            });
+        }
+
+        function usuarioCanjear(producto, costo) {
+            if (!usuarioActualCedula) return;
+
+            const user = dbUsuarios[usuarioActualCedula];
+
+            if (user.puntos >= costo) {
+                user.puntos -= costo;
+                const fecha = new Date().toLocaleDateString();
+                user.historial.unshift({
+                    tipo: 'egreso',
+                    cantidad: costo,
+                    descripcion: `Canje de ${producto}`,
+                    fecha: fecha
+                });
+
+                guardarDB();
+                
+                document.getElementById('user-saldo-puntos').innerText = user.puntos;
+                actualizarHistorialUsuario();
+                
+                alert(`¡Has canjeado exitosamente: ${producto}!`);
+            } else {
+                alert(`No tienes suficientes puntos. Te faltan ${costo - user.puntos} puntos para obtener ${producto}.`);
+            }
+        }
+
+        // --- VERIFICAR SESIÓN AL CARGAR ---
+        window.onload = function() {
+            const sesionGuardada = localStorage.getItem('bancalimentos_sesion_usuario');
+            if (sesionGuardada && dbUsuarios[sesionGuardada]) {
+                usuarioActualCedula = sesionGuardada;
+                document.getElementById('seccion-login').classList.add('oculto');
+                document.getElementById('seccion-usuario').classList.remove('oculto');
+                mostrarDashboardUsuario();
+            }
+        };
+    </script>
+</body>
+</html>
